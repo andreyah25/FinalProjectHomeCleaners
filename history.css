@@ -1,0 +1,124 @@
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Comfortaa', sans-serif;
+    margin: 0;
+    background-color: #85b1af;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    padding: 15px 25px;
+    background: #FBFFE4;
+    color: #2A3335;
+}
+.header img {
+    width: 45px;
+    height: 45px;
+    margin-right: 10px;
+    border-radius: 5px;
+}
+.header h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+.navbar a {
+    text-decoration: none;
+    color: #2A3335;
+}
+
+.dashboard-container {
+    max-width: 1200px;
+    margin: 30px auto;
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0px 5px 20px rgba(0,0,0,0.1);
+}
+.filters {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+.filters button {
+    background: #E4De5F;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+.filters button:hover {
+    background: #d0c24f;
+}
+
+.search-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+}
+.search-box {
+    display: flex;
+    align-items: center;
+    width: 300px;
+    padding: 5px 10px;
+    border-radius: 50px;
+    background: #ece9e9;
+    box-shadow: 0 2px 8px rgba(32,33,36,0.28);
+    transition: box-shadow 0.25s ease-in-out;
+}
+.search-box:hover,
+.search-box:focus-within {
+    box-shadow: 0 4px 14px rgba(32,33,36,0.35);
+}
+.search-box input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-size: 16px;
+    padding: 8px 12px;
+    border-radius: 50px;
+    background: transparent;
+}
+.search-icon {
+    font-size: 20px;
+    color: #9aa0a6;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+th, td {
+    border: 1px solid #ccc;
+    padding: 12px;
+    text-align: center;
+}
+th {
+    background-color: #e9e9ec;
+}
+
+.logout-btn {
+    background: #E4De5F;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: block;
+    margin: 20px auto;
+    font-family: 'Comfortaa', sans-serif;
+}
+.logo-button img {
+    transition: transform 0.2s;
+}
+
+.logo-button img:hover {
+    transform: scale(1.1); 
+}

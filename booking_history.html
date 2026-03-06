@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking History - Happy Home Cleaners</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="history.css">
+</head>
+
+<body>
+    <header class="header">
+        <a href="admin_dashboard.html" class="logo-button">
+            <img src="weblogo.png" alt="Logo">
+        </a>
+        <h1>Booking History</h1>
+    </header>
+
+    <div class="dashboard-container">
+
+        <div class="filters">
+            <button onclick="loadHistory('all')">All</button>
+            <button onclick="loadHistory('approved')">Approved</button>
+            <button onclick="loadHistory('declined')">Declined</button>
+        </div>
+
+        <div class="search-container">
+            <div class="search-box">
+                <span class="search-icon">&#128269;</span>
+                <input type="text" id="search-input" placeholder="Search by name or service" onkeyup="searchTable()">
+            </div>
+        </div>
+
+        <table id="history-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Service</th>
+                    <th>Preferred Date</th>
+                    <th>Status</th>
+                    <th>Reason </th>
+                    <th>Created At</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+
+    </div>
+
+    <script>
+        let currentFilter = 'all';
+
+        function loadHistory(status = 'all') {
+            currentFilter = status;
+
+            fetch(`booking_history.php?status=${status}`)
+                .then(res => res.json())
+                .then(data => {
+                    console.log(data);
+                    const tbody = document.querySelector("#history-table tbody");
+                    tbody.innerHTML = "";
+
+                    if (data.success) {
+                        if (data.data.length === 0) {
+                            tbody.innerHTML = `<tr><td colspan="7">No bookings found</td></tr>`;
+                        } else {
+                            data.data.forEach(booking => {
+                                const row = document.createElement("tr");
+                                const preferredDate = booking.preferred_date ? new Date(booking.preferred_date).toLocaleDateString() : '-';
+                                const createdAt = booking.created_at ? new Date(booking.created_at).toLocaleString() : '-';
+
+                                row.innerHTML = `
+                                    <td>${booking.id}</td>
+                                    <td>${booking.full_name}</td>
+                                    <td>${booking.service}</td>
+                                    <td>${preferredDate}</td>
+                                    <td>${booking.status}</td>
+                                    <td>${booking.decline_reason || '-'}</td>
+                                    <td>${createdAt}</td>
+                                `;
+
+                                tbody.appendChild(row);
+                            });
+                        }
+                    } else {
+                        alert("Failed to load booking history: " + data.error);
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("Error fetching booking history.");
+                });
+        }
+
+        function searchTable() {
+            const input = document.getElementById("search-input").value.toLowerCase();
+            const rows = document.querySelectorAll("#history-table tbody tr");
+
+            rows.forEach(row => {
+                const name = row.cells[1].textContent.toLowerCase();
+                const service = row.cells[2].textContent.toLowerCase();
+                row.style.display = (name.includes(input) || service.includes(input)) ? "" : "none";
+            });
+        }
+
+        function updateBookingHistory(newBooking) {
+            if (currentFilter === 'approved' && newBooking.status !== 'Approved') return;
+            if (currentFilter === 'declined' && newBooking.status !== 'Declined') return;
+
+            const tbody = document.querySelector("#history-table tbody");
+            const row = document.createElement("tr");
+            const preferredDate = newBooking.preferred_date ? new Date(newBooking.preferred_date).toLocaleDateString() : '-';
+            const createdAt = newBooking.created_at ? new Date(newBooking.created_at).toLocaleString() : '-';
+
+            row.innerHTML = `
+                <td>${newBooking.id}</td>
+                <td>${newBooking.full_name}</td>
+                <td>${newBooking.service}</td>
+                <td>${preferredDate}</td>
+                <td>${newBooking.status}</td>
+                <td>${newBooking.decline_reason || '-'}</td>
+                <td>${createdAt}</td>
+            `;
+
+            tbody.prepend(row);
+        }
+
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadHistory();
+        });
+        const bookingChannel = new BroadcastChannel('booking_updates');
+
+        bookingChannel.onmessage = (event) => {
+            const message = event.data;
+            if (message.type === 'update') {
+                const updatedBooking = message.booking;
+
+                if (updatedBooking.status === 'Approved' || updatedBooking.status === 'Declined') {
+                    const index = historyData.findIndex(b => b.id == updatedBooking.id);
+                    if (index !== -1) {
+                        historyData[index] = updatedBooking;
+                    } else {
+                        historyData.unshift(updatedBooking);
+                    }
+                    renderTable(historyData);
+                }
+            }
+        };
+
+    </script>
+</body>
+
+</html>
